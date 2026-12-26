@@ -1,0 +1,49 @@
+name: Release
+
+# A version tag makes a draft release. Running it by hand only builds and tests.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          xcodebuild -project Unsleep.xcodeproj -scheme Unsleep -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build build
+          mkdir dmg
+          ditto build/Build/Products/Release/Unsleep.app dmg/Unsleep.app
+          ln -s /Applications dmg/Applications
+
+      - name: Test
+        run: |
+          codesign --verify --strict dmg/Unsleep.app
+          dmg/Unsleep.app/Contents/MacOS/Unsleep --self-test
+
+      - name: Package
+        run: |
+          hdiutil create -volname Unsleep -srcfolder dmg -format UDZO Unsleep.dmg
+          hdiutil verify Unsleep.dmg
+
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw dmg/Unsleep.app/Contents/Info.plist)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app version $version"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" Unsleep.dmg --draft --verify-tag --generate-notes --title "Unsleep $version"
