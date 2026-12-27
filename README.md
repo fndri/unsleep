@@ -1,51 +1,37 @@
 <div align="center">
 
-<img src="Unsleep/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="112" alt="">
+<img src="Unsleep/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="88" alt="">
 
 # Unsleep
 
-**Keep your Mac's screen awake, from the menu bar.**<br>
-For an hour, or for as long as the app you need is open.
+Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
+**Unsleep keeps it on for an hour, or while the app you need is open. Then it lets go.**
 
-![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-1E1E1E)
-![Built with SwiftUI](https://img.shields.io/badge/SwiftUI-native-FF7A29)
-[![MIT license](https://img.shields.io/badge/license-MIT-1E1E1E)](LICENSE)
+[**Try it in your browser**](https://fndri.github.io/unsleep/) &nbsp;·&nbsp; [**Download for Mac**](https://github.com/fndri/unsleep/releases/latest)
 
-[**Try it in your browser**](https://fndri.github.io/unsleep/) · [**Download**](https://github.com/fndri/unsleep/releases/latest) · [Features](#features) · [Install](#install) · [FAQ](#faq)
+<a href="https://fndri.github.io/unsleep/"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></a>
 
-<a href="https://fndri.github.io/unsleep/"><img src="docs/demo.gif" width="720" alt="Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></a>
-
-**[▶ Click to try it yourself](https://fndri.github.io/unsleep/)**, no install needed
+<sub>macOS 14 or later · Apple silicon and Intel · under 1 MB</sub>
 
 </div>
 
-## Why
+## What it does
 
-Your screen goes dark in the middle of a talk, a recipe or a long build. So you change the sleep setting, and then forget to change it back.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/card-time.png" alt="One hour timer, on until 7:06 PM"><br><br><b>Pick a time</b><br>30 minutes, 1 hour, 2 hours or always. Change the times to suit you.</td>
+<td width="33%" valign="top"><img src="docs/card-app.png" alt="App list with three checked apps"><br><br><b>Pick an app</b><br>The screen stays on while a checked app is open, and can sleep again when you quit it.</td>
+<td width="33%" valign="top"><img src="docs/card-off.png" alt="Dark mode, off because the battery is low"><br><br><b>Forget about it</b><br>It turns off at 20% battery, or when you close the lid. Both are optional.</td>
+</tr>
+</table>
 
-Unsleep keeps the screen on only while you need it, shows you that it is on, and turns itself off again.
+**Always know why your screen is on.** The menu bar tells you, without a click.
 
-## Features
+| <img src="docs/menu-off.png" width="64" alt="Moon"> | <img src="docs/menu-timer.png" width="64" alt="Sun, 1h"> | <img src="docs/menu-always.png" width="64" alt="Sun, infinity sign"> | <img src="docs/menu-app.png" width="64" alt="Window, On"> |
+|:-:|:-:|:-:|:-:|
+| Off, the screen can sleep | On for the time shown | On until you turn it off | On while an app is open |
 
-- **Pick a time.** 30 minutes, 1 hour, 2 hours or always. Change the times to suit you.
-- **Pick an app.** The screen stays on while a checked app is open, and can sleep again when you quit it.
-- **See it at a glance.** The menu bar shows what is keeping the screen on.
-- **Safe for your battery.** Turns off at 20% battery, or when you close the lid. Both are optional.
-- **Private.** No account, no tracking, no network connections and no special permissions.
-- **Small and native.** Swift and SwiftUI, no dependencies, under 1 MB to download.
-
-### In the menu bar
-
-| | Meaning |
-|:-:|---|
-| <img src="docs/menu-off.png" width="64" alt="Moon"> | Off. The screen can sleep. |
-| <img src="docs/menu-timer.png" width="64" alt="Sun, 1h"> | On for the time shown. |
-| <img src="docs/menu-always.png" width="64" alt="Sun, infinity sign"> | On until you turn it off. |
-| <img src="docs/menu-app.png" width="64" alt="Window, On"> | On while a checked app is open. |
-
-### Light and dark
-
-<img src="docs/themes.png" width="720" alt="Unsleep in light mode with a two hour timer, and in dark mode while QuickTime Player is open">
+**Nothing to worry about.** No account, no tracking, no network connections and no special permissions. It is [one Swift file](Unsleep/Unsleep.swift) with no dependencies, so you can read all of it.
 
 ## Install
 
@@ -58,9 +44,9 @@ Requires macOS 14 or later, on Apple silicon or Intel.
 > [!IMPORTANT]
 > **The first launch needs one extra step.** Unsleep is not notarized by Apple, so macOS blocks it at first. Close the message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. The code is all here if you would rather [build it yourself](#build).
 
-## Compared with `caffeinate`
+## Why not just use `caffeinate`?
 
-macOS already has a command for this. Unsleep does the same job without the Terminal.
+You can, and it works well. Unsleep does the same job without the Terminal.
 
 | | Unsleep | `caffeinate` |
 |---|---|---|
@@ -118,7 +104,7 @@ The whole app is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Its self-te
 
 Found a bug or have an idea? [Open an issue](https://github.com/fndri/unsleep/issues). Pull requests are welcome. For anything large, please open an issue first.
 
-If Unsleep saved your screen, a ⭐ helps other people find it.
+If Unsleep kept your screen on when it mattered, a ⭐ helps other people find it.
 
 ## License
 
