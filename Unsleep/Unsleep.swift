@@ -706,18 +706,87 @@ func menuBarIcon(_ model: Model) -> NSImage {
     return image
 }
 
+/// The menu bar item and the panel under it. MenuBarExtra cannot be used: it closes its panel when Settings opens.
+@MainActor
+final class MenuBar: NSObject, NSApplicationDelegate {
+    final class Window: NSPanel {
+        override var canBecomeKey: Bool { true }
+        override func cancelOperation(_ sender: Any?) { orderOut(nil) }
+    }
+
+    private(set) var item: NSStatusItem!
+    let window = Window(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+    private var lastChange: TimeInterval = 0
+    private var subscriptions: Set<AnyCancellable> = []
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let model = UnsleepApp.model
+        let shape = RoundedRectangle(cornerRadius: 12)
+        window.contentViewController = NSHostingController(rootView: Panel(model: model)
+            .clipShape(shape).overlay { shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5) })
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.level = .popUpMenu
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.button?.target = self
+        item.button?.action = #selector(toggle)
+        item.button?.sendAction(on: .leftMouseDown)
+        item.button?.image = menuBarIcon(model)
+        // Sent before the change, so wait a turn to read the new values.
+        model.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.item.button?.image = menuBarIcon(model) }
+            .store(in: &subscriptions)
+
+        // Close on a click in, or a switch to, another app. Unsleep's own windows leave the panel open.
+        NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        }
+        NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)
+            .filter { $0.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication != .current }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.close() }
+            .store(in: &subscriptions)
+    }
+
+    /// One click on the item can arrive both here and as a click in another app, so only the first counts.
+    private func isRepeat() -> Bool {
+        let now = ProcessInfo.processInfo.systemUptime
+        defer { lastChange = now }
+        return now - lastChange < 0.2
+    }
+
+    private func close() {
+        guard window.isVisible, !isRepeat() else { return }
+        window.orderOut(nil)
+    }
+
+    @objc func toggle() {
+        guard !isRepeat() else { return }
+        if window.isVisible { return window.orderOut(nil) }
+        guard let button = item.button, let bar = button.window else { return }
+        window.layoutIfNeeded()
+        let spot = bar.convertToScreen(button.convert(button.bounds, to: nil))
+        let right = (bar.screen ?? NSScreen.main)?.visibleFrame.maxX ?? spot.maxX
+        window.setFrameTopLeftPoint(NSPoint(x: min(spot.minX, right - window.frame.width - 8), y: spot.minY - 4))
+        window.makeKeyAndOrderFront(nil)
+    }
+}
+
 struct UnsleepApp: App {
     static let model = Model()
     static let updates = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
-    @StateObject private var model = Self.model
+    @NSApplicationDelegateAdaptor private var menuBar: MenuBar
 
     var body: some Scene {
-        MenuBarExtra {
-            Panel(model: model)
-        } label: {
-            Image(nsImage: menuBarIcon(model))
-        }
-        .menuBarExtraStyle(.window)
+        // An app needs a scene. This one is never shown; it also brings the menu that makes ⌘C, ⌘V and ⌘W work.
+        Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Settings…") { SettingsWindow.show(Self.model) }.keyboardShortcut(",")
+                }
+            }
     }
 }
 
