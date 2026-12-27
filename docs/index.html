@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Unsleep</title>
+<meta name="description" content="Try Unsleep in your browser: a menu bar app that keeps your Mac's screen awake.">
+<style>
+@font-face { font-family: "Space Grotesk"; src: url(SpaceGrotesk.ttf); font-weight: 300 700; }
+:root { --brand: #ff7a29; --ink: #1e1e1e; --page: #fff; --text: #1e1e1e; --soft: #5c5c5c; --line: #d9d9d9; }
+@media (prefers-color-scheme: dark) { :root { --page: #161616; --text: #f2f2f2; --soft: #b0b0b0; --line: #3a3a3a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+main { max-width: 860px; margin: auto; padding: 40px 16px 56px; }
+h1 { margin: 0; font: 700 44px/1.1 "Space Grotesk", sans-serif; }
+p { margin: 8px 0 0; color: var(--soft); }
+a { color: inherit; font-weight: 600; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.mac { position: relative; height: 540px; margin-top: 28px; border-radius: 16px; overflow: hidden; background: #bfd9ea; color: var(--ink); user-select: none; -webkit-user-select: none; }
+.wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bar { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 14px; height: 32px; padding-right: 14px; background: rgb(255 255 255 / .45); font-size: 13px; font-weight: 500; }
+.bar svg { display: block; }
+#item { height: 32px; display: flex; align-items: center; padding: 0 6px; }
+.pill { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--brand); font-size: 12.5px; font-weight: 700; }
+
+.panel { --bg: #fff; --fg: #1e1e1e; --dim: #5c5c5c; --seg: #ececec; --tick: #e0560a; position: absolute; top: 38px; right: 8px; width: 312px; padding: 8px; border-radius: 12px; background: var(--bg); color: var(--fg); box-shadow: 0 8px 28px rgb(0 0 0 / .28); }
+.panel.dark { --bg: #1e1e1e; --fg: #f2f2f2; --dim: #b4b4b4; --seg: #303030; --tick: #ff7a29; }
+.card { position: relative; height: 129px; padding: 10px 14px; border-radius: 6px; border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); color: var(--dim); }
+.card.on { background: var(--brand); border-color: var(--brand); color: var(--ink); }
+.card b { display: block; font-size: 15px; line-height: 26px; }
+.big { font: 700 64px/58px "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.why { font-size: 14px; font-weight: 600; line-height: 22px; white-space: nowrap; }
+#power { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid; display: grid; place-items: center; color: var(--fg); }
+.on #power { background: var(--ink); border-color: var(--ink); color: var(--brand); }
+.panel h2 { margin: 10px 8px 4px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--dim); }
+.seg { display: flex; margin: 0 8px; border-radius: 6px; background: var(--seg); }
+.seg button { flex: 1; height: 40px; border-radius: 6px; font-size: 14px; font-weight: 700; }
+.seg [aria-pressed=true] { background: var(--brand); color: var(--ink); }
+.row { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); height: 36px; margin: 0 8px; font-size: 15px; font-weight: 600; color: var(--dim); }
+.row svg { flex: none; }
+.row .tick { margin-left: auto; color: var(--tick); visibility: hidden; }
+.row[aria-pressed=true] { color: var(--fg); }
+.row[aria-pressed=true] .tick { visibility: visible; }
+
+.dock { position: absolute; bottom: 12px; left: 16px; display: flex; gap: 10px; padding: 8px 10px 4px; border-radius: 18px; background: rgb(255 255 255 / .45); }
+.dock button { display: grid; justify-items: center; gap: 4px; }
+.dock i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: 0; }
+.dock [aria-pressed=true] i { opacity: 1; }
+#dark { position: absolute; inset: 0; width: 100%; background: #050505; color: #d0d0d0; display: grid; place-content: center; text-align: center; padding: 24px; }
+#dark strong { display: block; font: 700 30px/1.2 "Space Grotesk", sans-serif; color: #fff; }
+
+.try { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.try button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 10px; font-weight: 600; }
+.try button:hover { border-color: var(--brand); }
+.try [aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: var(--ink); }
+#say { min-height: 48px; margin-top: 12px; color: var(--text); }
+.go { display: inline-block; margin: 20px 16px 0 0; padding: 12px 20px; border-radius: 10px; background: var(--brand); color: var(--ink); text-decoration: none; }
+@media (max-width: 640px) { .mac { height: 620px; } .panel { right: calc(50% - 156px); } .clock { font-size: 12px; } main { padding: 24px 8px 40px; } h1, main > p, .try, .foot { margin-left: 8px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Try Unsleep</h1>
+  <p>Click around. This is a copy of the app that runs in your browser, so it does not keep your own screen on.</p>
+
+  <div class="mac">
+    <svg class="wall" viewBox="0 0 620 456" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#9cc3dc" d="M0 247C140 270 220 266 330 246S540 214 620 216V456H0Z"/>
+      <path fill="#78a9c9" d="M0 334C130 322 220 282 340 280S540 288 620 296V456H0Z"/>
+      <path fill="#5a8db2" d="M0 366C150 352 260 370 380 392S560 406 620 402V456H0Z"/>
+    </svg>
+    <div class="bar">
+      <button id="item" aria-expanded="true" aria-controls="panel"></button>
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5a11 11 0 0 1 15 0M4.300 8.200a7 7 0 0 1 9.400 0"/><circle cx="9" cy="11.500" r="1" fill="currentColor"/></svg>
+      <svg width="26" height="13" viewBox="0 0 26 13" aria-hidden="true"><rect x=".75" y=".75" width="21.500" height="11.500" rx="3.500" fill="none" stroke="currentColor" stroke-width="1.300"/><rect id="charge" x="2.500" y="2.500" width="14" height="8" rx="2" fill="currentColor"/><path d="M24 4.500v4" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="panel" id="panel">
+      <div class="card" id="card">
+        <b id="head"></b><div class="big" id="big"></div><div class="why" id="why"></div>
+        <button id="power"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.500 1v6M4 3.200a5.500 5.500 0 1 0 7 0"/></svg></button>
+      </div>
+      <h2>Time</h2><div class="seg" id="times"></div>
+      <h2>Apps</h2><div id="apps"></div>
+    </div>
+    <div class="dock" id="dock" role="group" aria-label="Dock"></div>
+    <button id="dark" hidden></button>
+  </div>
+
+  <div class="try" role="group" aria-label="Things to try">
+    <button id="skip">Skip 15 minutes</button>
+    <button id="battery" aria-pressed="false">Low battery</button>
+    <button id="lid" aria-pressed="false">Close the lid</button>
+    <button id="theme" aria-pressed="false">Dark mode</button>
+  </div>
+  <p id="say" role="status">Pick a time, or open an app from the Dock. Then skip 15 minutes and see if the screen stays on.</p>
+
+  <div class="foot">
+    <a class="go" href="https://github.com/fndri/unsleep/releases/latest">Download for Mac</a>
+    <a href="https://github.com/fndri/unsleep">View on GitHub</a>
+  </div>
+</main>
+
+<script>
+// The rules below follow Model in Unsleep.swift.
+const $ = id => document.getElementById(id);
+const times = [["30 min", 30], ["1 hr", 60], ["2 hr", 120], ["Always", Infinity]];
+const icon = (color, mark) => size => `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${color}"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${mark}</g></svg>`;
+const apps = [
+  { name: "Browser", icon: icon("#2f7de1", '<circle cx="20" cy="20" r="10"/><path d="M10 20h20M20 10c-6 6-6 14 0 20M20 10c6 6 6 14 0 20"/>') },
+  { name: "Slides", icon: icon("#8a4fd3", '<path d="M10 12h20v13H10zM20 25v5M15 31h10"/>') },
+  { name: "Video", icon: icon("#1f9d61", '<path d="M15 12l13 8-13 8z" fill="#fff"/>') },
+];
+let checked = new Set(["Slides", "Video"]), running = new Set(), until = null, minutes = null, paused = false;
+let block = null, reasons = new Set(), asleep = false, skipped = 0;
+
+const now = () => Date.now() + skipped;
+const open = () => apps.filter(a => checked.has(a.name) && running.has(a.name)).map(a => a.name);
+const awake = () => until !== null || (!paused && !block && open().length > 0);
+const left = () => Math.ceil((until - now()) / 60000);
+const clock = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+const say = text => { $("say").textContent = text; };
+
+function start(m) { minutes = m; until = m === Infinity ? Infinity : now() + m * 60000; paused = false; block = null; }
+function stop() { until = minutes = null; }
+function power() {
+  if (awake()) { paused = true; stop(); return; }
+  paused = false; block = null;
+  if (!open().length) start(Infinity);
+}
+// Turns off only when a reason is added, so it can be turned back on meanwhile.
+function setReason(name, on) {
+  const added = on && !reasons.has(name);
+  on ? reasons.add(name) : reasons.delete(name);
+  if (added) { stop(); block = name; } else if (block) block = [...reasons][0] ?? null;
+}
+function why() {
+  if (until === Infinity) return "Until you turn it off";
+  if (until !== null) return "Until " + clock(until);
+  if (block) return block === "battery" ? "Paused, battery is low" : "Paused, lid is closed";
+  const [first, ...more] = open();
+  if (!first) return "Pick a time or open a checked app";
+  if (paused) return "Apps paused until you turn it on";
+  return more.length ? `While ${first} or ${more.length} more is open` : `While ${first} is open`;
+}
+
+const sun = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="2.300"/><path d="M7 1v1M7 12v1M1 7h1M12 7h1M2.800 2.800l.7.7M10.500 10.500l.7.7M2.800 11.200l.7-.7M10.500 3.500l.7-.7"/></svg>';
+const loopIcon = '<svg width="17" height="10" viewBox="0 0 17 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.500 5C7 2.500 5.800 1.500 4.300 1.500a3.500 3.500 0 0 0 0 7C5.800 8.500 7 7.500 8.500 5s2.700-3.500 4.200-3.500a3.500 3.500 0 0 1 0 7C11.200 8.500 10 7.500 8.500 5z"/></svg>';
+const win = '<svg width="13" height="11" viewBox="0 0 13 11" fill="none" stroke="currentColor" stroke-width="1.600" aria-hidden="true"><rect x=".8" y=".8" width="11.400" height="9.400" rx="2"/><path d="M1 3.700h11"/></svg>';
+const moon = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500A6 6 0 1 0 13.500 12 6 6 0 0 1 7 4.500zM11.500 2h4l-4 5h4"/></svg>';
+
+function draw() {
+  if (until !== null && until <= now()) stop();
+  const on = awake(), m = until !== null && until !== Infinity ? left() : 0;
+  $("card").className = on ? "card on" : "card";
+  $("head").textContent = on ? "Keeping screen on" : "Screen can sleep";
+  $("big").textContent = !on ? "Off" : m ? hm(m) : "On";
+  $("why").textContent = why();
+  $("power").setAttribute("aria-label", on ? "Turn off" : "Turn on");
+  const pill = until === Infinity ? sun + loopIcon : m ? sun + (m < 60 ? m + "m" : m % 60 ? hm(m) : m / 60 + "h") : win + "On";
+  $("item").innerHTML = on ? `<span class="pill">${pill}</span>` : moon;
+  $("item").setAttribute("aria-label", "Unsleep: " + (on ? "keeping screen on" : "off"));
+  $("clock").textContent = new Date(now()).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", "") + "  " + clock(now());
+  $("charge").setAttribute("width", reasons.has("battery") ? 4 : 14);
+  [...$("times").children].forEach((b, i) => b.setAttribute("aria-pressed", minutes === times[i][1]));
+  [...$("apps").children].forEach((b, i) => b.setAttribute("aria-pressed", checked.has(apps[i].name)));
+  [...$("dock").children].forEach((b, i) => b.setAttribute("aria-pressed", running.has(apps[i].name)));
+  $("battery").setAttribute("aria-pressed", reasons.has("battery"));
+  $("lid").setAttribute("aria-pressed", reasons.has("lid"));
+  $("lid").textContent = reasons.has("lid") ? "Open the lid" : "Close the lid";
+  $("dark").hidden = !asleep && !reasons.has("lid");
+  $("dark").innerHTML = reasons.has("lid") ? "<strong>The lid is closed</strong>Click to open it." : "<strong>The screen went to sleep</strong>Unsleep was off. Click to wake it.";
+}
+function button(parent, html, label, act) {
+  const b = document.createElement("button");
+  b.innerHTML = html; if (label) { b.setAttribute("aria-label", label); b.title = label; }
+  b.onclick = () => { act(); draw(); };
+  parent.append(b); return b;
+}
+const toggle = (set, value) => set.delete(value) || set.add(value);
+
+times.forEach(([name, m]) => button($("times"), name, "", () => {
+  if (minutes === m) { stop(); say("Clicking the chosen time again turns it off."); }
+  else { start(m); say(m === Infinity ? "The screen stays on until you turn it off." : "The screen stays on until " + clock(until) + ". Skip 15 minutes to see the time go down."); }
+}));
+apps.forEach(a => {
+  button($("apps"), a.icon(26) + `<span>${a.name}</span><svg class="tick" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 6.500l3.500 4 7.500-9"/></svg>`, "", () => {
+    toggle(checked, a.name); paused = false;
+    say(!checked.has(a.name) ? `${a.name} no longer keeps the screen on.` : running.has(a.name) ? `${a.name} is open, so it keeps the screen on.` : `${a.name} is checked. Open it from the Dock.`);
+  }).className = "row";
+  button($("dock"), a.icon(44) + "<i></i>", "Open or quit " + a.name, () => {
+    toggle(running, a.name);
+    say(!running.has(a.name) ? `You quit ${a.name}.` : checked.has(a.name) ? `${a.name} is open and checked, so the screen stays on.` : `${a.name} is open but not checked, so the screen can still sleep.`);
+  });
+});
+const on = (id, act) => { $(id).onclick = () => { act(); draw(); }; };
+on("item", () => { $("panel").hidden = !$("panel").hidden; $("item").setAttribute("aria-expanded", !$("panel").hidden); });
+on("power", () => { power(); say(awake() ? "Unsleep is on." : "Unsleep is off. The screen can sleep."); });
+on("skip", () => {
+  if (reasons.has("lid")) return say("Open the lid first.");
+  skipped += 15 * 60000;
+  if (until !== null && until <= now()) stop();
+  asleep = !awake();
+  say(asleep ? "15 minutes later, the screen went to sleep, because Unsleep was off." : "15 minutes later, the screen is still on.");
+});
+on("battery", () => {
+  const low = !reasons.has("battery"); setReason("battery", low);
+  say(low ? "The battery is at 20%, so Unsleep turned itself off. You can turn it back on." : "The Mac is charging again. A timer stays off, but open checked apps carry on.");
+});
+const lid = () => {
+  const closed = !reasons.has("lid"); setReason("lid", closed);
+  say(closed ? "Closing the lid turns Unsleep off." : "The lid is open again. A timer stays off, but open checked apps carry on.");
+};
+on("lid", lid);
+on("dark", () => { if (reasons.has("lid")) lid(); else { asleep = false; say("The screen is awake. Pick a time to keep it on."); } });
+on("theme", () => $("theme").setAttribute("aria-pressed", $("panel").classList.toggle("dark")));
+setInterval(draw, 1000);
+draw();
+</script>
+</body>
+</html>

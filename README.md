@@ -11,9 +11,11 @@ For an hour, or for as long as the app you need is open.
 ![Built with SwiftUI](https://img.shields.io/badge/SwiftUI-native-FF7A29)
 [![MIT license](https://img.shields.io/badge/license-MIT-1E1E1E)](LICENSE)
 
-[**Download**](https://github.com/fndri/unsleep/releases/latest) · [Features](#features) · [Install](#install) · [FAQ](#faq)
+[**Try it in your browser**](https://fndri.github.io/unsleep/) · [**Download**](https://github.com/fndri/unsleep/releases/latest) · [Features](#features) · [Install](#install) · [FAQ](#faq)
 
-<img src="docs/demo.gif" width="720" alt="Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open.">
+<a href="https://fndri.github.io/unsleep/"><img src="docs/demo.gif" width="720" alt="Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></a>
+
+**[▶ Click to try it yourself](https://fndri.github.io/unsleep/)**, no install needed
 
 </div>
 
