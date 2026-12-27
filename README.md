@@ -115,7 +115,7 @@ Turn off **Open at login** if you use it, quit Unsleep and move it to the Trash.
 
 Open `Unsleep.xcodeproj` in Xcode 16 or later and press Run. You do not need an Apple developer account.
 
-The code is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Xcode downloads [Sparkle](https://github.com/sparkle-project/Sparkle), the only dependency. Its self-test runs at every Debug launch.
+The code is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Xcode downloads [Sparkle](https://github.com/sparkle-project/Sparkle), the only dependency. Unsleep's self-test runs at every Debug launch.
 
 <details>
 <summary>Making a release</summary>
@@ -124,8 +124,7 @@ The code is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Xcode downloads 
 1. Change **Version** in the Unsleep target, commit and push.
 2. Push a matching tag, such as `v1.6`.
 3. GitHub Actions builds, tests and packages the app, and makes a draft release. Check it and edit its notes, which the update window shows.
-4. Run `./appcast.sh v1.6`. It signs the update with the key in your Keychain. Without this, nobody is offered the update.
-5. Publish the draft.
+4. Run `./publish.sh v1.6`. It signs the update with the key in your Keychain, then publishes the draft. Do not publish it on GitHub, as checking for updates would then fail for everyone.
 </details>
 
 ## Contributing

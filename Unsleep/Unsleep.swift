@@ -61,6 +61,8 @@ final class Model: ObservableObject {
     @Published var powerPreset: Int { didSet { defaults.set(powerPreset, forKey: "powerPreset") } }
 
     @Published var settingsTab = SettingsTab.general
+    /// A new version the user has not seen yet, such as "1.7".
+    @Published var update: String?
 
     private let defaults: UserDefaults
     private var lowBattery = false
@@ -292,6 +294,8 @@ struct Panel: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private let soft = Color.primary.opacity(0.7)
+    /// Darker orange on white, for contrast.
+    private var accent: Color { colorScheme == .dark ? .brand : Color(red: 0xE0 / 255, green: 0x56 / 255, blue: 0x0A / 255) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -323,6 +327,14 @@ struct Panel: View {
                 }
             }
             .padding(.horizontal, 8)
+            if let update = model.update {
+                Button { UnsleepApp.updates.checkForUpdates(nil) } label: {
+                    Label("Update to \(update)…", systemImage: "arrow.down.circle.fill")
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(accent)
+                        .frame(height: 32).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).padding(.horizontal, 8)
+            }
             HStack {
                 Button { NSApp.terminate(nil) } label: {
                     Text("Quit Unsleep").font(.system(size: 13, weight: .medium))
@@ -423,9 +435,7 @@ struct Panel: View {
                     .foregroundStyle(checked ? .primary : soft)
                 Spacer()
                 if checked {
-                    // Darker orange on white, for contrast.
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy))
-                        .foregroundStyle(colorScheme == .dark ? Color.brand : Color(red: 0xE0 / 255, green: 0x56 / 255, blue: 0x0A / 255))
+                    Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(accent)
                 }
             }
             .frame(height: 35).contentShape(Rectangle())
@@ -547,7 +557,8 @@ struct SettingsView: View {
             .toggleStyle(.switch)
             .tint(.brand)
         }
-        .frame(width: 420, height: 596)
+        // Shorter on a small screen, where the form scrolls. 32 is the title bar.
+        .frame(width: 420, height: min(596, (NSScreen.main?.visibleFrame.height ?? 800) - 32))
         .background(Color(nsColor: .windowBackgroundColor))
         .background(WindowAppearance(name: model.appearance))
         .ignoresSafeArea()
@@ -774,9 +785,29 @@ final class MenuBar: NSObject, NSApplicationDelegate {
     }
 }
 
+/// Sparkle shows an update it finds by itself behind other apps, where it is easy to miss.
+/// The panel gets a button instead, which opens Sparkle's window in front.
+final class UpdateReminder: NSObject, SPUStandardUserDriverDelegate {
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        immediateFocus
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        guard !handleShowingUpdate else { return }
+        MainActor.assumeIsolated { UnsleepApp.model.update = update.displayVersionString }
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        MainActor.assumeIsolated { UnsleepApp.model.update = nil }
+    }
+}
+
 struct UnsleepApp: App {
     static let model = Model()
-    static let updates = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    private static let reminder = UpdateReminder()
+    static let updates = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: reminder)
     @NSApplicationDelegateAdaptor private var menuBar: MenuBar
 
     var body: some Scene {
@@ -793,7 +824,11 @@ struct UnsleepApp: App {
 @main
 enum Main {
     @MainActor static func main() {
-        if CommandLine.arguments.contains("--self-test") { return selfTest() }
+        if CommandLine.arguments.contains("--self-test") {
+            selfTest()
+            menuBarTest()
+            return print("self-test OK")
+        }
         #if DEBUG
         selfTest()
         #endif
@@ -890,6 +925,20 @@ enum Main {
 
         model.unwatch(id: finder)
         precondition(!model.isAwake)
-        print("self-test OK")
+    }
+
+    /// Only with --self-test, as it opens windows.
+    @MainActor private static func menuBarTest() {
+        _ = NSApplication.shared
+        let bar = MenuBar()
+        bar.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
+        bar.toggle()
+        bar.toggle() // The same click, seen twice
+        precondition(bar.window.isVisible)
+        SettingsWindow.show(UnsleepApp.model)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        precondition(bar.window.isVisible && SettingsWindow.window?.isVisible == true)
+        bar.toggle()
+        precondition(!bar.window.isVisible)
     }
 }
