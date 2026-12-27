@@ -21,6 +21,8 @@ a { color: inherit; font-weight: 600; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* draw() replaces these every second; a click that starts on a replaced element is lost. */
+#item *, #dark * { pointer-events: none; }
 
 .mac { position: relative; height: 540px; margin-top: 28px; border-radius: 16px; overflow: hidden; background: #bfd9ea; color: var(--ink); user-select: none; -webkit-user-select: none; }
 .wall { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -176,6 +178,7 @@ function draw() {
   $("lid").setAttribute("aria-pressed", reasons.has("lid"));
   $("lid").textContent = reasons.has("lid") ? "Open the lid" : "Close the lid";
   $("dark").hidden = !asleep && !reasons.has("lid");
+  document.querySelectorAll(".bar, .panel, .dock").forEach(e => { e.inert = !$("dark").hidden; });
   $("dark").innerHTML = reasons.has("lid") ? "<strong>The lid is closed</strong>Click to open it." : "<strong>The screen went to sleep</strong>Unsleep was off. Click to wake it.";
 }
 function button(parent, html, label, act) {
@@ -215,7 +218,7 @@ on("battery", () => {
   say(low ? "The battery is at 20%, so Unsleep turned itself off. You can turn it back on." : "The Mac is charging again. A timer stays off, but open checked apps carry on.");
 });
 const lid = () => {
-  const closed = !reasons.has("lid"); setReason("lid", closed);
+  const closed = !reasons.has("lid"); setReason("lid", closed); asleep = false;
   say(closed ? "Closing the lid turns Unsleep off." : "The lid is open again. A timer stays off, but open checked apps carry on.");
 };
 on("lid", lid);

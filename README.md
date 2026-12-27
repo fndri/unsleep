@@ -41,7 +41,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 | You are | Do this |
 |---|---|
 | Giving a talk or sharing your screen | Check your slides or meeting app |
-| Waiting for a build, a download or an AI agent | Check your terminal, or pick 2 hours |
+| Waiting for a build, a download or an AI agent | Pick 2 hours |
 | Following a recipe or reading sheet music | Pick 1 hour |
 | Watching a dashboard | Pick Always |
 
