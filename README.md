@@ -7,9 +7,10 @@
 Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 **Unsleep keeps it on for an hour, or while the app you need is open. Then it lets go.**
 
-[**Try it in your browser**](https://fndri.github.io/unsleep/) &nbsp;·&nbsp; [**Download for Mac**](https://github.com/fndri/unsleep/releases/latest)
+<a href="https://fndri.github.io/unsleep/"><img src="docs/button-try.png" height="56" alt="Try it in your browser"></a>&nbsp;
+<a href="https://github.com/fndri/unsleep/releases/latest"><img src="docs/button-download.png" height="56" alt="Download for Mac"></a>
 
-<a href="https://fndri.github.io/unsleep/"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></a>
+<a href="https://fndri.github.io/unsleep/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></picture></a>
 
 <sub>macOS 14 or later · Apple silicon and Intel · under 1 MB</sub>
 
@@ -17,21 +18,32 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 
 ## What it does
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/card-time.png" alt="One hour timer, on until 7:06 PM"><br><br><b>Pick a time</b><br>30 minutes, 1 hour, 2 hours or always. Change the times to suit you.</td>
-<td width="33%" valign="top"><img src="docs/card-app.png" alt="App list with three checked apps"><br><br><b>Pick an app</b><br>The screen stays on while a checked app is open, and can sleep again when you quit it.</td>
-<td width="33%" valign="top"><img src="docs/card-off.png" alt="Dark mode, off because the battery is low"><br><br><b>Forget about it</b><br>It turns off at 20% battery, or when you close the lid. Both are optional.</td>
-</tr>
-</table>
+<p align="center">
+<img src="docs/card-time.png" width="32%" alt="One hour timer, on until 7:06 PM">
+<img src="docs/card-app.png" width="32%" alt="App list with three checked apps">
+<img src="docs/card-off.png" width="32%" alt="Dark mode, off because the battery is low">
+</p>
+
+- **Pick a time.** 30 minutes, 1 hour, 2 hours or always. Change the times to suit you.
+- **Pick an app.** The screen stays on while a checked app is open, and can sleep again when you quit it.
+- **Forget about it.** It turns off at 20% battery, or when you close the lid. Both are optional.
 
 **Always know why your screen is on.** The menu bar tells you, without a click.
 
 | <img src="docs/menu-off.png" width="64" alt="Moon"> | <img src="docs/menu-timer.png" width="64" alt="Sun, 1h"> | <img src="docs/menu-always.png" width="64" alt="Sun, infinity sign"> | <img src="docs/menu-app.png" width="64" alt="Window, On"> |
 |:-:|:-:|:-:|:-:|
-| Off, the screen can sleep | On for the time shown | On until you turn it off | On while an app is open |
+| Off | Time left | Always on | App open |
 
 **Nothing to worry about.** No account, no tracking, no network connections and no special permissions. It is [one Swift file](Unsleep/Unsleep.swift) with no dependencies, so you can read all of it.
+
+## When it helps
+
+| You are | Do this |
+|---|---|
+| Giving a talk or sharing your screen | Check your slides or meeting app |
+| Waiting for a build, a download or an AI agent | Check your terminal, or pick 2 hours |
+| Following a recipe or reading sheet music | Pick 1 hour |
+| Watching a dashboard | Pick Always |
 
 ## Install
 
@@ -56,6 +68,13 @@ You can, and it works well. Unsleep does the same job without the Terminal.
 | Turn off on low battery | Yes | No |
 
 ## FAQ
+
+<details>
+<summary><b>Can I trust an app that is not notarized?</b></summary>
+<br>
+
+You do not have to take our word for it. The app is one Swift file you can read, and GitHub Actions builds each release from this repository with [this workflow](.github/workflows/release.yml). You can also [build it yourself](#build).
+</details>
 
 <details>
 <summary><b>Does it keep the Mac awake with the lid closed?</b></summary>
