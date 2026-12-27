@@ -12,7 +12,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 
 <a href="https://fndri.github.io/unsleep/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></picture></a>
 
-<sub>macOS 14 or later · Apple silicon and Intel · under 1 MB</sub>
+<sub>macOS 14 or later · Apple silicon · under 1 MB</sub>
 
 </div>
 
@@ -47,7 +47,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 
 ## Install
 
-Requires macOS 14 or later, on Apple silicon or Intel.
+Requires macOS 14 or later, on a Mac with Apple silicon.
 
 1. Download `Unsleep.dmg` from the [latest release](https://github.com/fndri/unsleep/releases/latest).
 2. Open it and drag **Unsleep** to **Applications**.
