@@ -8,7 +8,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 **Unsleep keeps it on for an hour, or while the app you need is open. Then it lets go.**
 
 <a href="https://fndri.github.io/unsleep/"><img src="docs/button-try.png" height="56" alt="Try it in your browser"></a>&nbsp;
-<a href="https://github.com/fndri/unsleep/releases/latest"><img src="docs/button-download.png" height="56" alt="Download for Mac"></a>
+<a href="https://github.com/fndri/unsleep/releases/latest/download/Unsleep.dmg"><img src="docs/button-download.png" height="56" alt="Download for Mac"></a>
 
 <a href="https://fndri.github.io/unsleep/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></picture></a>
 
