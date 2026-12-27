@@ -12,7 +12,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 
 <a href="https://fndri.github.io/unsleep/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif"><img src="docs/demo.gif" width="860" alt="Keep your Mac awake. Only while you need it. Clicking the moon in the menu bar opens Unsleep. Picking 1 hr turns the card orange and shows 1h in the menu bar. Always shows an infinity sign, the power button turns it off, and checking QuickTime Player keeps the screen on while it is open."></picture></a>
 
-<sub>macOS 14 or later · Apple silicon · under 1 MB</sub>
+<sub>macOS 14 or later · Apple silicon · 2 MB download</sub>
 
 </div>
 
@@ -34,7 +34,7 @@ Your screen goes dark in the middle of a talk, a recipe or a long build.<br>
 |:-:|:-:|:-:|:-:|
 | Off | Time left | Always on | App open |
 
-**Nothing to worry about.** No account, no tracking, no network connections and no special permissions. It is [one Swift file](Unsleep/Unsleep.swift) with no dependencies, so you can read all of it.
+**Nothing to worry about.** No account, no tracking and no special permissions. It only goes online to check GitHub for updates, and asks before doing that by itself. It is [one Swift file](Unsleep/Unsleep.swift) you can read, plus [Sparkle](https://sparkle-project.org) for updates.
 
 ## When it helps
 
@@ -73,7 +73,14 @@ You can, and it works well. Unsleep does the same job without the Terminal.
 <summary><b>Can I trust an app that is not notarized?</b></summary>
 <br>
 
-You do not have to take our word for it. The app is one Swift file you can read, and GitHub Actions builds each release from this repository with [this workflow](.github/workflows/release.yml). You can also [build it yourself](#build).
+You do not have to take our word for it. The app is one Swift file you can read, and GitHub Actions builds each release from this repository with [this workflow](.github/workflows/release.yml). You can also [build it yourself](#build). Updates are signed, and Unsleep refuses any that are not.
+</details>
+
+<details>
+<summary><b>How do I update it?</b></summary>
+<br>
+
+Open Settings and click **Check for Updates…**. Unsleep downloads the new version, installs it and opens again. Turn on **Check automatically** to be told when there is one.
 </details>
 
 <details>
@@ -108,7 +115,7 @@ Turn off **Open at login** if you use it, quit Unsleep and move it to the Trash.
 
 Open `Unsleep.xcodeproj` in Xcode 16 or later and press Run. You do not need an Apple developer account.
 
-The whole app is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Its self-test runs at every Debug launch.
+The code is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Xcode downloads [Sparkle](https://github.com/sparkle-project/Sparkle), the only dependency. Its self-test runs at every Debug launch.
 
 <details>
 <summary>Making a release</summary>
@@ -116,7 +123,9 @@ The whole app is one file, [`Unsleep.swift`](Unsleep/Unsleep.swift). Its self-te
 
 1. Change **Version** in the Unsleep target, commit and push.
 2. Push a matching tag, such as `v1.6`.
-3. GitHub Actions builds, tests and packages the app, and makes a draft release. Check it, then publish it.
+3. GitHub Actions builds, tests and packages the app, and makes a draft release. Check it and edit its notes, which the update window shows.
+4. Run `./appcast.sh v1.6`. It signs the update with the key in your Keychain. Without this, nobody is offered the update.
+5. Publish the draft.
 </details>
 
 ## Contributing
@@ -127,4 +136,4 @@ If Unsleep kept your screen on when it mattered, a ⭐ helps other people find i
 
 ## License
 
-[MIT](LICENSE). The bundled Space Grotesk font uses the [SIL Open Font License](Unsleep/OFL.txt).
+[MIT](LICENSE). The bundled Space Grotesk font uses the [SIL Open Font License](Unsleep/OFL.txt). Sparkle has [its own licenses](Unsleep/Sparkle-LICENSE.txt).

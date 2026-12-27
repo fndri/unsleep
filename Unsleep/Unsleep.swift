@@ -3,6 +3,7 @@ import Combine
 import IOKit.ps
 import IOKit.pwr_mgt
 import ServiceManagement
+import Sparkle
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -518,6 +519,7 @@ struct SettingsView: View {
     @ObservedObject var model: Model
     @State private var loginStatus = SMAppService.mainApp.status
     @State private var loginError: String?
+    @State private var autoUpdate = UnsleepApp.updates.updater.automaticallyChecksForUpdates
 
     var body: some View {
         VStack(spacing: 0) {
@@ -545,13 +547,14 @@ struct SettingsView: View {
             .toggleStyle(.switch)
             .tint(.brand)
         }
-        .frame(width: 420, height: 480)
+        .frame(width: 420, height: 596)
         .background(Color(nsColor: .windowBackgroundColor))
         .background(WindowAppearance(name: model.appearance))
         .ignoresSafeArea()
-        // Approval can change in System Settings while this window is open.
+        // Both can change elsewhere while this window is open.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginStatus = SMAppService.mainApp.status
+            autoUpdate = UnsleepApp.updates.updater.automaticallyChecksForUpdates
         }
     }
 
@@ -579,6 +582,13 @@ struct SettingsView: View {
                 Text("At 20% or less, when not plugged in")
             }
             Toggle("When the lid is closed", isOn: $model.stopOnLid)
+        }
+        Section("Updates") {
+            Toggle("Check automatically", isOn: Binding(get: { autoUpdate }, set: {
+                autoUpdate = $0
+                UnsleepApp.updates.updater.automaticallyChecksForUpdates = $0
+            }))
+            Button("Check for Updates…") { UnsleepApp.updates.checkForUpdates(nil) }
         }
     }
 
@@ -698,6 +708,7 @@ func menuBarIcon(_ model: Model) -> NSImage {
 
 struct UnsleepApp: App {
     static let model = Model()
+    static let updates = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
     @StateObject private var model = Self.model
 
     var body: some Scene {
@@ -718,6 +729,7 @@ enum Main {
         selfTest()
         #endif
         PowerMonitor.start(UnsleepApp.model)
+        UnsleepApp.updates.startUpdater()
         UnsleepApp.main()
     }
 

@@ -4,5 +4,13 @@
 <dict>
 	<key>ATSApplicationFontsPath</key>
 	<string>.</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/fndri/unsleep/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>RbcflKLfxRuLOiPumqhZ35tBugGzNMGsE4qTmvcaWU4=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

@@ -28,7 +28,7 @@ jobs:
 
       - name: Test
         run: |
-          codesign --verify --strict dmg/Unsleep.app
+          codesign --verify --deep --strict dmg/Unsleep.app
           dmg/Unsleep.app/Contents/MacOS/Unsleep --self-test
 
       - name: Package
